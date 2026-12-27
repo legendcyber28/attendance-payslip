@@ -1,0 +1,1204 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f4a">
+<link rel="icon" href="data:,">
+<meta name="format-detection" content="telephone=no">
+<title>Attendance & Payslip — hazri, salary aur bank CSV</title>
+<style>
+/* ---------- shared look ---------- */
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --ink:#14171a; --muted:#5f6b76; --line:#dfe3e8;
+  --brand:#1f6f4a; --brand-2:#145034; --brand-soft:#e6f2ec;
+  --warn:#b3261e; --warn-soft:#fdeceb; --gold:#8a6100; --gold-soft:#fdf3dc;
+  --blue:#1a4fa0; --blue-soft:#e8effa;
+  --r:14px; --tap:46px;
+  --shadow:0 1px 2px rgba(16,24,32,.06),0 6px 18px rgba(16,24,32,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+  font-size:15px; line-height:1.45; padding-bottom:76px;
+  -webkit-text-size-adjust:100%;
+}
+h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em}
+button{font:inherit;color:inherit}
+a{color:var(--blue)}
+.hi{font-size:12.5px;color:var(--muted);font-weight:400;letter-spacing:0}
+
+/* ---------- header ---------- */
+.appbar{
+  position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;
+  padding:10px 14px 12px;box-shadow:0 1px 0 rgba(0,0,0,.12);
+}
+.appbar .row{display:flex;align-items:center;gap:10px}
+.appbar h1{font-size:18px;line-height:1.15}
+.appbar .sub{font-size:12px;opacity:.85;margin-top:2px}
+.appbar .spacer{flex:1}
+.appbar .pill{
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);
+  color:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;
+  min-height:32px;display:inline-flex;align-items:center;white-space:nowrap
+}
+
+/* ---------- layout ---------- */
+.wrap{padding:12px;max-width:620px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:13px;margin:0 0 12px}
+.card h2{font-size:15px;margin-bottom:2px}
+.card .cap{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stack>*+*{margin-top:9px}
+.right{text-align:right}
+.mono{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.tiny{font-size:11.5px}
+
+/* ---------- form ---------- */
+label.f{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:#37424c}
+label.f .h{font-weight:400;color:var(--muted);font-size:11.5px;display:block;margin-top:1px}
+input,select,textarea{
+  width:100%;min-height:var(--tap);border:1px solid var(--line);border-radius:10px;
+  background:#fff;padding:10px 11px;font:inherit;color:var(--ink);appearance:none
+}
+select{background-image:linear-gradient(45deg,transparent 50%,#6b7784 50%),linear-gradient(135deg,#6b7784 50%,transparent 50%);
+  background-position:calc(100% - 17px) 20px,calc(100% - 12px) 20px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+textarea{min-height:72px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:var(--brand)}
+input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--brand);appearance:auto}
+.datewrap{position:relative}
+.datewrap input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;z-index:2;min-height:0}
+.datewrap .dateText{min-height:var(--tap);border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 11px;
+  display:flex;align-items:center;font-variant-numeric:tabular-nums}
+.datewrap .dateText.empty{color:#8a949e}
+.datewrap input[type=date]:focus + .dateText{outline:2px solid var(--brand);outline-offset:-1px}
+.field{margin-bottom:9px}
+.hint{font-size:11.5px;color:var(--muted);margin-top:4px}
+
+/* ---------- buttons ---------- */
+.btn{
+  min-height:var(--tap);padding:10px 14px;border-radius:11px;border:1px solid var(--line);
+  background:#fff;font-weight:600;font-size:14px;display:inline-flex;align-items:center;
+  justify-content:center;gap:6px;cursor:pointer;user-select:none
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--warn);border-color:#f0c9c6;background:#fff}
+.btn.sm{min-height:44px;padding:7px 11px;font-size:13px;border-radius:9px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.45}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btnrow .btn{flex:1}
+
+/* ---------- bottom nav ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#fff;
+  border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom));
+  box-shadow:0 -2px 12px rgba(16,24,32,.06)
+}
+.tabbar button{
+  flex:1;background:none;border:0;min-height:56px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);
+  cursor:pointer;border-radius:10px
+}
+.tabbar button .ic{font-size:17px;line-height:1}
+.tabbar button.on{color:var(--brand);background:var(--brand-soft)}
+
+/* ---------- chips / badges ---------- */
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700}
+.badge.paid{background:var(--brand-soft);color:var(--brand-2)}
+.badge.unpaid{background:var(--warn-soft);color:var(--warn)}
+.badge.gold{background:var(--gold-soft);color:var(--gold)}
+.badge.blue{background:var(--blue-soft);color:var(--blue)}
+.badge.grey{background:#eef1f4;color:#4a5560}
+
+/* ---------- lists ---------- */
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.item .t{font-weight:650;font-size:14.5px}
+.item .s{font-size:12.5px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:22px 10px;font-size:13px}
+.sep{height:1px;background:var(--line);margin:10px 0}
+
+/* ---------- totals ---------- */
+.tot{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0}
+.tot.grand{font-size:17px;font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:9px}
+
+/* ---------- print ---------- */
+#printArea{display:none}
+@media print{
+  body{background:#fff;padding:0;font-size:11.5pt}
+  .appbar,.tabbar,main,#previewBar,#confirm,#toast,.noprint{display:none !important}
+  #printArea{display:block !important}
+  #printArea .sheet{border:0;padding:0;margin:0;box-shadow:none;max-width:none}
+  .pagebreak{page-break-before:always}
+  @page{margin:12mm 10mm}
+}
+
+/* ---------- attendance grid + payslip sheet ---------- */
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin:4px 0 10px;align-items:center}
+.lg{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:6px;font-weight:700;font-size:11px;margin-right:3px}
+.lg.p{background:var(--brand-soft);color:var(--brand-2)}
+.lg.a{background:var(--warn-soft);color:var(--warn)}
+.lg.h{background:var(--gold-soft);color:var(--gold)}
+.lg.pl{background:var(--blue-soft);color:var(--blue)}
+.lg.ul{background:#eef1f4;color:#4a5560}
+
+.attgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.attday{min-height:44px;border:1px solid var(--line);border-radius:9px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:pointer;padding:2px}
+.attday .d{font-size:10px;font-weight:500;color:var(--muted)}
+.attday.p{background:var(--brand-soft);border-color:#bcdccd;color:var(--brand-2)}
+.attday.a{background:var(--warn-soft);border-color:#f0c9c6;color:var(--warn)}
+.attday.h{background:var(--gold-soft);border-color:#efdcaa;color:var(--gold)}
+.attday.pl{background:var(--blue-soft);border-color:#c6d8f0;color:var(--blue)}
+.attday.ul{background:#eef1f4;border-color:#dde2e7;color:#4a5560}
+
+.slabrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.slabrow input{min-height:44px}
+.slabrow .lbl{font-size:11.5px;color:var(--muted);width:52px}
+
+/* ---------- payslip sheet ---------- */
+.slip{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;font-size:11.5px;line-height:1.45;max-width:820px;margin:0 auto;color:#111}
+.slip .head{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #111;padding-bottom:8px;flex-wrap:wrap}
+.slip .org{font-size:16px;font-weight:800;letter-spacing:-.2px}
+.slip .ptitle{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;text-align:right;white-space:nowrap}
+.slip .muted2{color:#4a4a4a}
+.slip .who{display:flex;gap:12px;flex-wrap:wrap;margin:9px 0}
+.slip .who .box{border:1px solid #bbb;border-radius:5px;padding:7px 8px;flex:1;min-width:150px}
+.slip .lb{font-size:9.5px;text-transform:uppercase;letter-spacing:.4px;color:#666;margin-bottom:2px}
+.slip table{width:100%;border-collapse:collapse;margin-top:6px;table-layout:fixed}
+.slip th,.slip td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}
+.slip th{background:#f1f1f1;font-size:9.5px;text-transform:uppercase;letter-spacing:.3px}
+.slip td.n,.slip th.n{text-align:right;white-space:nowrap}
+.slip .work{font-size:9.5px;color:#555;display:block;margin-top:1px}
+.slip .net{display:flex;justify-content:space-between;border:1.5px solid #111;border-radius:6px;padding:7px 9px;margin-top:8px;font-weight:800;font-size:13.5px}
+.slip .cols{display:flex;gap:10px;flex-wrap:wrap}
+.slip .cols>div{flex:1;min-width:210px}
+.slip .foot{display:flex;justify-content:space-between;gap:12px;margin-top:14px;align-items:flex-end;flex-wrap:wrap}
+.slip .sign{border-top:1px solid #111;padding-top:3px;font-size:10px;min-width:140px;text-align:center}
+.slip .note{font-size:9.5px;color:#555;margin-top:8px}
+.slip .hi{font-family:"Noto Sans Devanagari","Nirmala UI",sans-serif}
+
+@media print{
+  .slip{border:0;padding:0;font-size:12.5px;max-width:none}
+  .slip th,.slip td{padding:5px 6px}
+  .slip .org{font-size:18px}
+  .slip + .slip{margin-top:0}
+}
+
+</style>
+
+</head>
+<body>
+<header class="appbar">
+  <div class="row">
+    <div>
+      <h1>Attendance &amp; Payslip</h1>
+      <div class="sub">Hazri, salary aur bank transfer — ek jagah</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="barPill">—</span>
+  </div>
+</header>
+
+<main>
+<!-- ================= EMPLOYEES ================= -->
+<section class="view" id="v-employees">
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <h2>Employees</h2>
+        <div class="grow"></div>
+        <button class="btn sm primary" id="btnAddEmp">+ Add</button>
+      </div>
+      <div class="cap">Naam, designation, monthly gross, joining date, PF aur ESI.</div>
+      <input id="empSearch" placeholder="Naam ya designation dhoondo">
+    </div>
+    <div id="empList"></div>
+  </div>
+</section>
+
+<!-- ================= ATTENDANCE ================= -->
+<section class="view" id="v-attendance" hidden>
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <h2>Attendance</h2>
+        <div class="grow"></div>
+        <span class="badge grey" id="attMonthBadge">—</span>
+      </div>
+      <div class="cap">Mahina chuno, phir employee par tap karke din bharo.</div>
+      <input id="attMonth" type="month">
+    </div>
+    <div id="attList"></div>
+    <div class="card" id="attGridCard" hidden>
+      <div class="row">
+        <div class="grow">
+          <h2 id="attEmpName">—</h2>
+          <div class="cap" id="attEmpMeta">—</div>
+        </div>
+        <button class="btn sm" id="attClose">✕</button>
+      </div>
+      <div class="legend">
+        <span class="lg p">P</span> Present
+        <span class="lg a">A</span> Absent
+        <span class="lg h">H</span> Half
+        <span class="lg pl">PL</span> Paid leave
+        <span class="lg ul">UL</span> Unpaid
+      </div>
+      <div class="attgrid" id="attGrid"></div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn" id="attAllP">Sab Present</button>
+        <button class="btn" id="attSundays">Sunday chhod do</button>
+      </div>
+      <div class="hint">Din par tap karke P → A → H → PL → UL badalta hai.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAYSLIPS ================= -->
+<section class="view" id="v-payslips" hidden>
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <h2>Payslips</h2>
+        <div class="grow"></div>
+        <span class="badge blue" id="slipMonthBadge">—</span>
+      </div>
+      <div class="cap">Mahina chuno — sabka net pay apne aap ban jata hai.</div>
+      <input id="slipMonth" type="month">
+      <div class="grid3" style="margin-top:10px">
+        <div><div class="tiny muted">Gross</div><div class="mono" style="font-weight:700" id="sumGross">₹0</div></div>
+        <div><div class="tiny muted">Deductions</div><div class="mono" style="font-weight:700" id="sumDed">₹0</div></div>
+        <div><div class="tiny muted">Net pay</div><div class="mono" style="font-weight:700;color:var(--brand)" id="sumNet">₹0</div></div>
+      </div>
+    </div>
+    <div class="card" style="border-color:#efdcaa;background:var(--gold-soft)">
+      <div class="small" id="calcNote" style="color:#5c4a1b">—</div>
+    </div>
+    <div class="btnrow" style="margin-bottom:12px">
+      <button class="btn primary" id="btnPrintAll">Sab payslip print</button>
+      <button class="btn" id="btnBankCsv">Bank CSV</button>
+    </div>
+    <div id="slipList"></div>
+  </div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section class="view" id="v-settings" hidden>
+  <div class="wrap">
+    <div class="card">
+      <h2>Shop / firm</h2>
+      <div class="cap">Ye naam payslip ke top par aata hai.</div>
+      <div class="field"><label class="f" for="orgName">Name</label><input id="orgName"></div>
+      <div class="field"><label class="f" for="orgAddr">Address</label><textarea id="orgAddr"></textarea></div>
+      <div class="grid2">
+        <div class="field"><label class="f" for="orgGstin">GSTIN / Reg. no.</label><input id="orgGstin" autocapitalize="characters"></div>
+        <div class="field"><label class="f" for="orgPhone">Phone</label><input id="orgPhone" inputmode="tel"></div>
+      </div>
+      <div class="field" style="margin-bottom:0"><label class="f" for="orgSign">Signatory<span class="h">Payslip ke neeche</span></label><input id="orgSign"></div>
+    </div>
+
+    <div class="card" style="border-color:#efdcaa;background:var(--gold-soft)">
+      <div class="small" style="color:#5c4a1b"><b>Ye ek calculator hai.</b> Rates sarkari hote hain aur badalte rehte hain — final numbers accountant se check karwa lo. Neeche har rate ke saath us saal likha hai jiske liye wo hai.</div>
+    </div>
+
+    <div class="card">
+      <h2>PF <span class="badge grey" id="pfFy">—</span></h2>
+      <div class="cap">Basic ke 12%, basic ₹15,000 tak hi ginte hain.</div>
+      <div class="grid3">
+        <div class="field"><label class="f" for="pfEmp">Employee %</label><input id="pfEmp" type="number" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label class="f" for="pfEr">Employer %</label><input id="pfEr" type="number" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label class="f" for="pfCap">Basic cap ₹</label><input id="pfCap" type="number" inputmode="numeric"></div>
+      </div>
+      <div class="field" style="margin-bottom:0"><label class="f" for="pfEps">EPS % (employer me se)</label><input id="pfEps" type="number" step="0.01" inputmode="decimal"></div>
+    </div>
+
+    <div class="card">
+      <h2>ESI <span class="badge grey" id="esiFy">—</span></h2>
+      <div class="cap">Gross ceiling ke andar ho tabhi lagta hai.</div>
+      <div class="grid3">
+        <div class="field"><label class="f" for="esiEmp">Employee %</label><input id="esiEmp" type="number" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label class="f" for="esiEr">Employer %</label><input id="esiEr" type="number" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label class="f" for="esiCeil">Gross ceiling ₹</label><input id="esiCeil" type="number" inputmode="numeric"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Professional tax <span class="badge grey" id="ptFy">—</span></h2>
+      <div class="cap" id="ptNote">—</div>
+      <div id="ptSlabs"></div>
+      <button class="btn sm" id="btnAddPt">+ Slab</button>
+    </div>
+
+    <div class="card">
+      <h2>TDS — new regime <span class="badge grey" id="tdsFy">—</span></h2>
+      <div class="cap" id="tdsNote">—</div>
+      <div class="grid2">
+        <div class="field"><label class="f" for="tdsStd">Standard deduction ₹</label><input id="tdsStd" type="number" inputmode="numeric"></div>
+        <div class="field"><label class="f" for="tdsRebateLimit">87A rebate limit ₹</label><input id="tdsRebateLimit" type="number" inputmode="numeric"></div>
+      </div>
+      <div class="field"><label class="f" for="tdsRebate">87A rebate amount ₹</label><input id="tdsRebate" type="number" inputmode="numeric"></div>
+      <div class="tiny muted" style="margin-bottom:6px">Slabs (yearly income)</div>
+      <div id="tdsSlabs"></div>
+      <button class="btn sm" id="btnAddTds">+ Slab</button>
+    </div>
+
+    <div class="card">
+      <h2>Salary split <span class="badge grey" id="salFy">—</span></h2>
+      <div class="cap">Gross se basic aur HRA kaise nikalna hai.</div>
+      <div class="grid2">
+        <div class="field"><label class="f" for="basicPct">Basic % of gross</label><input id="basicPct" type="number" step="1" inputmode="numeric"></div>
+        <div class="field"><label class="f" for="hraPct">HRA % of basic</label><input id="hraPct" type="number" step="1" inputmode="numeric"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Data</h2>
+      <div class="cap">Sab is phone me. Backup lo ya wapas lao.</div>
+      <div class="btnrow">
+        <button class="btn" id="btnExport">Export JSON</button>
+        <button class="btn" id="btnImport">Import JSON</button>
+      </div>
+      <div class="btnrow" style="margin-top:8px">
+        <button class="btn" id="btnSeed">Sample data wapas</button>
+        <button class="btn danger" id="btnClear">Sab clear karo</button>
+      </div>
+      <input type="file" id="fileInput" accept="application/json,.json" hidden>
+      <div class="hint" id="dataNote"></div>
+    </div>
+
+    <div class="card"><div class="small muted">Attendance &amp; Payslip · Prashant</div></div>
+  </div>
+</section>
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button data-view="employees" class="on"><span class="ic">☺</span>Staff</button>
+  <button data-view="attendance"><span class="ic">▦</span>Hazri</button>
+  <button data-view="payslips"><span class="ic">₹</span>Payslip</button>
+  <button data-view="settings"><span class="ic">⚙</span>Settings</button>
+</nav>
+
+<div id="empPanel" hidden style="position:fixed;inset:0;z-index:60;background:rgba(16,24,32,.45);overflow:auto;padding:14px">
+  <div style="background:#fff;border-radius:16px;max-width:430px;margin:16px auto;padding:14px" id="empCard"></div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+/* Show every date field in Indian order (dd-mm-yyyy).
+   The real <input type="date"> stays on top and invisible, so the native
+   picker still opens; the text you read is always day first. */
+function dfmtISO(iso){
+  if (!iso) return '';
+  var p = iso.split('-');
+  return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : iso;
+}
+function wrapDateInputs(){
+  Array.prototype.forEach.call(document.querySelectorAll('input[type=date]'), function (inp) {
+    if (inp.dataset.dwrapped) return;
+    inp.dataset.dwrapped = '1';
+    var wrap = document.createElement('div');
+    wrap.className = 'datewrap';
+    inp.parentNode.insertBefore(wrap, inp);
+    wrap.appendChild(inp);
+    var txt = document.createElement('div');
+    txt.className = 'dateText';
+    txt.setAttribute('aria-hidden', 'true');
+    wrap.appendChild(txt);
+    inp.addEventListener('input', syncDateTexts);
+    inp.addEventListener('change', syncDateTexts);
+    inp.addEventListener('blur', syncDateTexts);
+  });
+  syncDateTexts();
+}
+function syncDateTexts(){
+  Array.prototype.forEach.call(document.querySelectorAll('.datewrap'), function (w) {
+    var inp = w.querySelector('input[type=date]');
+    var txt = w.querySelector('.dateText');
+    if (!inp || !txt) return;
+    txt.textContent = inp.value ? dfmtISO(inp.value) : 'dd-mm-yyyy';
+    txt.classList.toggle('empty', !inp.value);
+  });
+}
+
+/* ============ Attendance & Payslip — rates, storage, salary engine ============
+   Every statutory number below is a DEFAULT for the financial year written next
+   to it. All of them live in DB.rates and are editable in Settings.          */
+'use strict';
+
+var KEY = 'payslip.v1';
+var FY = '2026-27';
+
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function uid(){ return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+function r0(n){ return Math.round(Number(n) || 0); }
+function r2(n){ return Math.round((Number(n) || 0) * 100) / 100; }
+function pad(n){ n = String(n); return n.length < 2 ? '0' + n : n; }
+function iso(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function today(){ return iso(new Date()); }
+function monthKey(d){ return (d || today()).slice(0, 7); }
+function monthName(mk){
+  var p = mk.split('-'), y = p[0], m = num(p[1]);
+  return ['January','February','March','April','May','June','July','August','September','October','November','December'][m - 1] + ' ' + y;
+}
+function daysInMonth(mk){
+  var p = mk.split('-');
+  return new Date(num(p[0]), num(p[1]), 0).getDate();
+}
+function shortDate(d){ if (!d) return '—'; var p = String(d).split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : d; }
+function rs(n){
+  var v = Math.round(Number(n) || 0), s = String(Math.abs(v)), last3 = s.slice(-3), rest = s.slice(0, -3);
+  if (rest) rest = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+  return (v < 0 ? '-' : '') + '\u20B9' + (rest ? rest + ',' : '') + last3;
+}
+function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+/* ---------- statutory defaults (all editable, each carries its FY) ---------- */
+function defaultRates(){
+  return {
+    fy: FY,
+    pf: { employeePct: 12, employerPct: 12, basicCap: 15000, epsPct: 8.33, fy: FY },
+    esi: { employeePct: 0.75, employerPct: 3.25, wageCeiling: 21000, fy: FY },
+    pt: {
+      slabs: [
+        { upto: 7500, amount: 0 },
+        { upto: 10000, amount: 175 },
+        { upto: 99999999, amount: 200 }
+      ],
+      fy: FY, note: 'Maharashtra: ₹7,500 tak nil, ₹10,000 tak ₹175, uske upar ₹200 (Feb me ₹300 ka option).'
+    },
+    tds: {
+      standardDeduction: 75000,
+      rebateLimit: 1200000,
+      rebateAmount: 60000,
+      slabs: [
+        { upto: 400000, pct: 0 },
+        { upto: 800000, pct: 5 },
+        { upto: 1200000, pct: 10 },
+        { upto: 1600000, pct: 15 },
+        { upto: 2000000, pct: 20 },
+        { upto: 2400000, pct: 25 },
+        { upto: 999999999, pct: 30 }
+      ],
+      fy: FY, note: 'New regime (115BAC): ₹75,000 standard deduction, ₹12 lakh tak zero tax via 87A rebate.'
+    },
+    salary: { basicPct: 50, hraPctOfBasic: 40, fy: FY }
+  };
+}
+
+/* ---------- storage ---------- */
+var DB = null;
+function blankDB(){
+  return {
+    v: 1,
+    org: { name: '', addr: '', gstin: '', phone: '', signatory: '' },
+    rates: defaultRates(),
+    employees: [],
+    attendance: {},   // attendance[monthKey][empId][day] = 'P' | 'A' | 'H' | 'PL' | 'UL'
+    payslips: []      // saved payslip snapshots
+  };
+}
+function load(){
+  try { var raw = localStorage.getItem(KEY); if (raw) DB = JSON.parse(raw); } catch (e) { DB = null; }
+  if (!DB || !DB.org) { DB = seedDB(); save(); }
+  if (!DB.rates) DB.rates = defaultRates();
+  if (!DB.attendance) DB.attendance = {};
+  if (!DB.payslips) DB.payslips = [];
+  if (!DB.employees) DB.employees = [];
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { toast('Save nahi hua — storage full?'); }
+}
+
+/* ---------- attendance helpers ---------- */
+function attMonth(mk){
+  if (!DB.attendance[mk]) DB.attendance[mk] = {};
+  return DB.attendance[mk];
+}
+function attFor(empId, mk){
+  var m = attMonth(mk);
+  if (!m[empId]) m[empId] = {};
+  return m[empId];
+}
+function defaultAttendance(empId, mk){
+  var days = daysInMonth(mk), a = {};
+  for (var d = 1; d <= days; d++) a[d] = 'P';
+  return a;
+}
+function attendanceSummary(empId, mk){
+  var days = daysInMonth(mk);
+  var a = attFor(empId, mk);
+  var out = { P: 0, A: 0, H: 0, PL: 0, UL: 0, total: days, lop: 0, paidDays: 0, empty: Object.keys(a).length === 0 };
+  for (var d = 1; d <= days; d++) {
+    var v = a[d] || 'P';
+    out[v] = (out[v] || 0) + 1;
+  }
+  out.lop = out.A + out.UL + out.H * 0.5;
+  out.paidDays = Math.max(0, days - out.lop);
+  return out;
+}
+
+/* ---------- salary structure ---------- */
+function structure(emp){
+  var r = DB.rates.salary;
+  var gross = num(emp.gross);
+  var basic = Math.round(gross * num(r.basicPct) / 100);
+  var hra = Math.round(basic * num(r.hraPctOfBasic) / 100);
+  var other = gross - basic - hra;
+  return { gross: gross, basic: basic, hra: hra, other: other };
+}
+
+/* ---------- professional tax ---------- */
+function professionalTax(taxableGross){
+  var slabs = DB.rates.pt.slabs || [];
+  for (var i = 0; i < slabs.length; i++) {
+    if (taxableGross <= num(slabs[i].upto)) return { amount: num(slabs[i].amount), slab: slabs[i] };
+  }
+  return { amount: 0, slab: null };
+}
+
+/* ---------- TDS, new regime, monthly ---------- */
+function tdsMonthly(monthlyGross, tdsGross){
+  var t = DB.rates.tds;
+  var annual = Math.round((num(tdsGross != null ? tdsGross : monthlyGross)) * 12);
+  var taxable = Math.max(0, annual - num(t.standardDeduction));
+  var slabs = t.slabs || [];
+  var prev = 0, tax = 0, working = [];
+  for (var i = 0; i < slabs.length; i++) {
+    var upto = num(slabs[i].upto), pct = num(slabs[i].pct);
+    if (taxable > prev) {
+      var part = Math.min(taxable, upto) - prev;
+      if (part > 0) {
+        var amt = part * pct / 100;
+        tax += amt;
+        if (amt > 0) working.push({ from: prev, to: Math.min(taxable, upto), pct: pct, tax: Math.round(amt) });
+      }
+    }
+    prev = upto;
+    if (taxable <= upto) break;
+  }
+  var rebate = 0;
+  if (taxable <= num(t.rebateLimit)) {
+    rebate = Math.min(tax, num(t.rebateAmount));
+  } else {
+    // marginal relief at the rebate boundary
+    var over = taxable - num(t.rebateLimit);
+    if (tax > over) { rebate = tax - over; }
+  }
+  tax = Math.max(0, tax - rebate);
+  return { annual: annual, taxable: taxable, taxAnnual: Math.round(tax), monthly: Math.round(tax / 12),
+    rebate: Math.round(rebate), working: working, cess: 0 };
+}
+
+/* ---------- the payslip calculation ---------- */
+function computePayslip(emp, mk){
+  var days = daysInMonth(mk);
+  var att = attendanceSummary(emp.id, mk);
+  var st = structure(emp);
+  var ratio = days ? att.paidDays / days : 1;
+
+  var earnedBasic = Math.round(st.basic * ratio);
+  var earnedHra = Math.round(st.hra * ratio);
+  var earnedOther = Math.round(st.other * ratio);
+  var earnedGross = earnedBasic + earnedHra + earnedOther;
+
+  var pfBase = Math.min(earnedBasic, num(DB.rates.pf.basicCap));
+  var pfEmp = emp.pf === false ? 0 : Math.round(pfBase * num(DB.rates.pf.employeePct) / 100);
+  var pfEr = emp.pf === false ? 0 : Math.round(pfBase * num(DB.rates.pf.employerPct) / 100);
+  var eps = emp.pf === false ? 0 : Math.round(pfBase * num(DB.rates.pf.epsPct) / 100);
+
+  var esiApplies = emp.esi !== false && st.gross <= num(DB.rates.esi.wageCeiling);
+  var esiEmp = esiApplies ? Math.ceil(earnedGross * num(DB.rates.esi.employeePct) / 100) : 0;
+  var esiEr = esiApplies ? Math.ceil(earnedGross * num(DB.rates.esi.employerPct) / 100) : 0;
+
+  var pt = professionalTax(earnedGross);
+  var tds = tdsMonthly(st.gross, earnedGross);
+
+  var deductions = pfEmp + esiEmp + pt.amount + tds.monthly;
+  var net = earnedGross - deductions;
+
+  return {
+    empId: emp.id, name: emp.name, mk: mk, days: days, att: att,
+    structure: st, ratio: ratio,
+    earnedBasic: earnedBasic, earnedHra: earnedHra, earnedOther: earnedOther, earnedGross: earnedGross,
+    pfBase: pfBase, pfEmp: pfEmp, pfEr: pfEr, eps: eps,
+    esiApplies: esiApplies, esiEmp: esiEmp, esiEr: esiEr,
+    pt: pt.amount, ptSlab: pt.slab, tds: tds,
+    deductions: deductions, net: net
+  };
+}
+
+/* ---------- sample data ---------- */
+function seedDB(){
+  var db = blankDB();
+  db.org = {
+    name: 'Sai Medical & General Stores',
+    addr: 'Shop 8, Tilak Road, Nashik 422001',
+    gstin: '27AABCS1429B1Z6',
+    phone: '0253 2314455',
+    signatory: 'Prashant'
+  };
+  db.employees = [
+    { id: 'e1', name: 'Ramesh Pawar', designation: 'Shop Manager', gross: 24000, doj: '2023-04-01', pf: true, esi: false, acct: '50100234567891', ifsc: 'HDFC0000123', bank: 'HDFC Bank' },
+    { id: 'e2', name: 'Sunita Patil', designation: 'Billing Assistant', gross: 16500, doj: '2024-07-15', pf: true, esi: true, acct: '32104567890123', ifsc: 'SBIN0000456', bank: 'State Bank of India' },
+    { id: 'e3', name: 'Imran Shaikh', designation: 'Delivery', gross: 13000, doj: '2025-01-06', pf: true, esi: true, acct: '60112345678901', ifsc: 'UTIB0000789', bank: 'Axis Bank' },
+    { id: 'e4', name: 'Kavita Shinde', designation: 'Accounts', gross: 32000, doj: '2022-11-01', pf: true, esi: false, acct: '91101009876543', ifsc: 'KKBK0000567', bank: 'Kotak Mahindra' },
+    { id: 'e5', name: 'Ganesh More', designation: 'Helper', gross: 11000, doj: '2026-02-10', pf: true, esi: true, acct: '20114567890123', ifsc: 'BARB0NASHIK', bank: 'Bank of Baroda' }
+  ];
+  var mk = monthKey(today());
+  var days = daysInMonth(mk);
+  db.attendance = {};
+  db.attendance[mk] = {};
+  db.employees.forEach(function (e) { db.attendance[mk][e.id] = {}; });
+  // a believable month: a few absences, a half day, one paid leave
+  function set(empId, map) {
+    var a = db.attendance[mk][empId];
+    for (var d = 1; d <= days; d++) a[d] = 'P';
+    Object.keys(map).forEach(function (d) { a[d] = map[d]; });
+  }
+  set('e1', { 12: 'A', 26: 'PL' });
+  set('e2', { 5: 'A', 6: 'A', 20: 'H' });
+  set('e3', { 9: 'UL', 10: 'UL' });
+  set('e4', { 18: 'PL' });
+  set('e5', { 3: 'A', 4: 'H', 22: 'A' });
+  return db;
+}
+
+/* ---------- misc ---------- */
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast');
+  if (!t) {
+    t = el('div'); t.id = 'toast';
+    t.style.cssText = 'position:fixed;left:12px;right:12px;bottom:78px;z-index:80;background:#14171a;color:#fff;' +
+      'padding:11px 14px;border-radius:11px;font-size:13.5px;text-align:center;opacity:0;transition:opacity .18s;pointer-events:none';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.style.opacity = '0'; }, 2400);
+}
+
+/* ============ employees ============ */
+var curAttEmp = null;
+
+function renderEmployees(){
+  var q = ($('empSearch').value || '').toLowerCase().trim();
+  var box = $('empList');
+  box.innerHTML = '';
+  $('barPill').textContent = DB.employees.length + ' staff';
+  var list = DB.employees.filter(function (e) {
+    if (!q) return true;
+    return (e.name + ' ' + (e.designation || '')).toLowerCase().indexOf(q) >= 0;
+  });
+  if (!list.length) { box.appendChild(el('div', 'empty', 'Koi employee nahi. "+ Add" se add karo.')); return; }
+  list.forEach(function (e) {
+    var st = structure(e);
+    var card = el('div', 'item');
+    var top = el('div', 'row');
+    var left = el('div', 'grow');
+    left.appendChild(el('div', 't', e.name));
+    left.appendChild(el('div', 's', [e.designation, 'joined ' + shortDate(e.doj)].filter(Boolean).join(' · ')));
+    top.appendChild(left);
+    var right = el('div', 'right');
+    var amt = el('div', 'mono'); amt.style.fontWeight = '700'; amt.textContent = rs(e.gross) + '/mo';
+    right.appendChild(amt);
+    var tags = el('div');
+    tags.innerHTML = (e.pf !== false ? '<span class="badge paid">PF</span> ' : '<span class="badge grey">No PF</span> ') +
+      (e.esi ? '<span class="badge blue">ESI</span>' : '<span class="badge grey">No ESI</span>');
+    right.appendChild(tags);
+    top.appendChild(right);
+    card.appendChild(top);
+    var sub = el('div', 'tiny muted', 'Basic ' + rs(st.basic) + ' · HRA ' + rs(st.hra) + ' · Other ' + rs(st.other));
+    sub.style.marginTop = '4px';
+    card.appendChild(sub);
+    card.onclick = function () { openEmployee(e.id); };
+    box.appendChild(card);
+  });
+}
+
+function openEmployee(id){
+  var e = DB.employees.filter(function (x) { return x.id === id; })[0];
+  var isNew = !e;
+  if (isNew) e = { id: uid(), name: '', designation: '', gross: 0, doj: today(), pf: true, esi: true, acct: '', ifsc: '', bank: '' };
+  var h = '';
+  h += '<div class="row"><div class="grow"><div class="tiny muted">' + (isNew ? 'New employee' : 'Employee') + '</div>' +
+       '<div style="font-size:18px;font-weight:700">' + esc(e.name || 'Naya staff') + '</div></div><button class="btn sm" id="empClose">✕</button></div>';
+  h += '<div class="field" style="margin-top:10px"><label class="f">Name</label><input id="emName" value="' + esc(e.name) + '"></div>';
+  h += '<div class="field"><label class="f">Designation</label><input id="emDesig" value="' + esc(e.designation || '') + '"></div>';
+  h += '<div class="grid2"><div class="field"><label class="f">Monthly gross ₹</label><input id="emGross" inputmode="numeric" value="' + num(e.gross) + '"></div>' +
+       '<div class="field"><label class="f">Joining date</label><input id="emDoj" type="date" value="' + esc(e.doj || '') + '"></div></div>';
+  h += '<div class="row" style="gap:14px;flex-wrap:wrap;margin:2px 0 8px">' +
+       '<label class="row" style="gap:8px;min-height:44px"><input type="checkbox" id="emPf"' + (e.pf !== false ? ' checked' : '') + '><span class="small">PF lagta hai</span></label>' +
+       '<label class="row" style="gap:8px;min-height:44px"><input type="checkbox" id="emEsi"' + (e.esi ? ' checked' : '') + '><span class="small">ESI lagta hai</span></label></div>';
+  h += '<div class="grid2"><div class="field"><label class="f">Bank</label><input id="emBank" value="' + esc(e.bank || '') + '"></div>' +
+       '<div class="field"><label class="f">IFSC</label><input id="emIfsc" autocapitalize="characters" value="' + esc(e.ifsc || '') + '"></div></div>';
+  h += '<div class="field"><label class="f">Account number</label><input id="emAcct" inputmode="numeric" value="' + esc(e.acct || '') + '"></div>';
+  h += '<div class="btnrow"><button class="btn primary" id="emSave" style="flex:1">Save</button>' +
+       (isNew ? '' : '<button class="btn danger" id="emDel">Delete</button>') + '</div>';
+  h += '<div class="hint">Bank details bank transfer CSV me jate hain.</div>';
+  $('empCard').innerHTML = h;
+  $('empPanel').hidden = false;
+  document.body.style.overflow = 'hidden';
+  wrapDateInputs();
+
+  $('empClose').onclick = closeEmployee;
+  $('emSave').onclick = function () {
+    e.name = ($('emName').value || '').trim();
+    if (!e.name) { toast('Naam daalo'); return; }
+    e.designation = ($('emDesig').value || '').trim();
+    e.gross = num($('emGross').value);
+    e.doj = $('emDoj').value;
+    e.pf = $('emPf').checked;
+    e.esi = $('emEsi').checked;
+    e.bank = ($('emBank').value || '').trim();
+    e.ifsc = ($('emIfsc').value || '').trim().toUpperCase();
+    e.acct = ($('emAcct').value || '').trim();
+    if (isNew) DB.employees.push(e);
+    save();
+    closeEmployee();
+    renderAll();
+    toast('Save ho gaya');
+  };
+  if ($('emDel')) $('emDel').onclick = function () {
+    if (!confirm('Delete ' + e.name + '? Payslip history me naam rahega.')) return;
+    DB.employees = DB.employees.filter(function (x) { return x.id !== e.id; });
+    save(); closeEmployee(); renderAll(); toast('Delete ho gaya');
+  };
+}
+
+function closeEmployee(){
+  $('empPanel').hidden = true;
+  document.body.style.overflow = '';
+}
+
+/* ============ attendance ============ */
+var ATT_CYCLE = ['P', 'A', 'H', 'PL', 'UL'];
+
+function renderAttendance(){
+  var mk = $('attMonth').value || monthKey(today());
+  $('attMonth').value = mk;
+  $('attMonthBadge').textContent = monthName(mk);
+  var box = $('attList');
+  box.innerHTML = '';
+  if (!DB.employees.length) { box.appendChild(el('div', 'empty', 'Pehle staff add karo.')); $('attGridCard').hidden = true; curAttEmp = null; return; }
+  if (curAttEmp && !DB.employees.some(function (x) { return x.id === curAttEmp; })) { $('attGridCard').hidden = true; curAttEmp = null; }
+  DB.employees.forEach(function (e) {
+    var s = attendanceSummary(e.id, mk);
+    var card = el('div', 'item');
+    var top = el('div', 'row');
+    var left = el('div', 'grow');
+    left.appendChild(el('div', 't', e.name));
+    left.appendChild(el('div', 's', 'P ' + s.P + ' · A ' + s.A + ' · H ' + s.H + ' · PL ' + s.PL + ' · UL ' + s.UL));
+    top.appendChild(left);
+    var right = el('div', 'right');
+    var pd = el('div', 'mono'); pd.style.fontWeight = '700'; pd.textContent = s.paidDays + '/' + s.total;
+    right.appendChild(pd);
+    right.appendChild(el('div', 'tiny muted', 'paid days'));
+    top.appendChild(right);
+    card.appendChild(top);
+    card.onclick = function () { openAttGrid(e.id, mk); };
+    box.appendChild(card);
+  });
+}
+
+function openAttGrid(empId, mk){
+  curAttEmp = empId;
+  var e = DB.employees.filter(function (x) { return x.id === empId; })[0];
+  if (!e) return;
+  var s = attendanceSummary(empId, mk);
+  $('attGridCard').hidden = false;
+  $('attEmpName').textContent = e.name;
+  $('attEmpMeta').textContent = monthName(mk) + ' · ' + s.paidDays + ' paid days · ' + s.lop + ' LOP';
+  var grid = $('attGrid');
+  grid.innerHTML = '';
+  var a = attFor(empId, mk);
+  var days = daysInMonth(mk);
+  for (var d = 1; d <= days; d++) {
+    var v = a[d] || 'P';
+    var b = el('button', 'attday ' + v.toLowerCase());
+    b.appendChild(el('div', '', v));
+    b.appendChild(el('div', 'd', d));
+    b.onclick = (function (day) {
+      return function () {
+        var cur = a[day] || 'P';
+        var idx = ATT_CYCLE.indexOf(cur);
+        a[day] = ATT_CYCLE[(idx + 1) % ATT_CYCLE.length];
+        save();
+        openAttGrid(empId, mk);
+        renderAttendance();
+      };
+    })(d);
+    grid.appendChild(b);
+  }
+  $('attGridCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ============ payslips ============ */
+function renderPayslips(){
+  var mk = $('slipMonth').value || monthKey(today());
+  $('slipMonth').value = mk;
+  $('slipMonthBadge').textContent = monthName(mk);
+  var g = 0, d = 0, n = 0;
+  var box = $('slipList');
+  box.innerHTML = '';
+  if (!DB.employees.length) {
+    $('sumGross').textContent = rs(0); $('sumDed').textContent = rs(0); $('sumNet').textContent = rs(0);
+    box.appendChild(el('div', 'empty', 'Pehle staff add karo.')); return;
+  }
+  DB.employees.forEach(function (e) {
+    var p = computePayslip(e, mk);
+    g += p.earnedGross; d += p.deductions; n += p.net;
+    var card = el('div', 'item');
+    var top = el('div', 'row');
+    var left = el('div', 'grow');
+    left.appendChild(el('div', 't', e.name));
+    left.appendChild(el('div', 's', 'Gross ' + rs(p.earnedGross) + ' · PF ' + rs(p.pfEmp) +
+      (p.esiEmp ? ' · ESI ' + rs(p.esiEmp) : '') + ' · PT ' + rs(p.pt) + (p.tds.monthly ? ' · TDS ' + rs(p.tds.monthly) : '')));
+    top.appendChild(left);
+    var right = el('div', 'right');
+    var net = el('div', 'mono'); net.style.fontWeight = '700'; net.style.color = 'var(--brand)'; net.textContent = rs(p.net);
+    right.appendChild(net);
+    right.appendChild(el('div', 'tiny muted', 'net pay'));
+    top.appendChild(right);
+    card.appendChild(top);
+    var acts = el('div', 'btnrow'); acts.style.marginTop = '9px';
+    var b1 = el('button', 'btn sm primary', 'Payslip');
+    b1.onclick = function () { showSlip(e.id, mk); };
+    var b2 = el('button', 'btn sm', 'Print');
+    b2.onclick = function () { printSlip(e.id, mk); };
+    acts.appendChild(b1); acts.appendChild(b2);
+    card.appendChild(acts);
+    box.appendChild(card);
+  });
+  $('sumGross').textContent = rs(g);
+  $('sumDed').textContent = rs(d);
+  $('sumNet').textContent = rs(n);
+  $('calcNote').textContent = 'Ye ek calculator hai — final salary, PF, ESI aur TDS apne accountant se confirm kar lo. Rates Settings me badal sakte ho, har rate ke saath uska financial year likha hai.';
+}
+
+function slipHTML(emp, mk){
+  var p = computePayslip(emp, mk);
+  var r = DB.rates;
+  var h = '<div class="slip">';
+  h += '<div class="head"><div>';
+  h += '<div class="org">' + esc(DB.org.name) + '</div>';
+  h += '<div class="muted2">' + esc(DB.org.addr || '').replace(/\n/g, '<br>') + '</div>';
+  h += '<div class="muted2">' + [DB.org.gstin ? 'Reg: ' + esc(DB.org.gstin) : '', DB.org.phone].filter(Boolean).join(' · ') + '</div>';
+  h += '</div><div>';
+  h += '<div class="ptitle">Payslip / <span class="hi">वेतन पर्ची</span></div>';
+  h += '<div class="muted2" style="text-align:right">' + monthName(mk) + '</div>';
+  h += '<div class="muted2" style="text-align:right;font-size:9.5px">FY ' + esc(r.fy) + '</div>';
+  h += '</div></div>';
+
+  h += '<div class="who">';
+  h += '<div class="box"><div class="lb">Employee / <span class="hi">कर्मचारी</span></div>' +
+       '<div style="font-weight:700">' + esc(emp.name) + '</div>' +
+       '<div>' + esc(emp.designation || '') + '</div>' +
+       '<div>Joined: ' + shortDate(emp.doj) + '</div></div>';
+  h += '<div class="box"><div class="lb">Days / <span class="hi">दिन</span></div>' +
+       '<div>Month: <b>' + p.days + '</b> · Paid: <b>' + p.att.paidDays + '</b></div>' +
+       '<div>Absent: ' + p.att.A + ' · Half: ' + p.att.H + ' · UL: ' + p.att.UL + ' · PL: ' + p.att.PL + '</div>' +
+       '<div>LOP days: <b>' + p.att.lop + '</b></div></div>';
+  h += '<div class="box"><div class="lb">Bank / <span class="hi">बैंक</span></div>' +
+       '<div>' + esc(emp.bank || '—') + '</div><div>A/c ' + esc(emp.acct || '—') + '</div><div>IFSC ' + esc(emp.ifsc || '—') + '</div></div>';
+  h += '</div>';
+
+  h += '<div class="cols">';
+  h += '<div><table><thead><tr><th>Earnings / <span class="hi">कमाई</span></th><th class="n">Amount</th></tr></thead><tbody>';
+  h += '<tr><td>Basic / <span class="hi">मूल वेतन</span><span class="work">' + rs(p.structure.basic) + ' × ' + p.att.paidDays + '/' + p.days + ' days</span></td><td class="n">' + rs(p.earnedBasic) + '</td></tr>';
+  h += '<tr><td>HRA / <span class="hi">मकान किराया भत्ता</span><span class="work">' + num(r.salary.hraPctOfBasic) + '% of basic</span></td><td class="n">' + rs(p.earnedHra) + '</td></tr>';
+  h += '<tr><td>Other allowances / <span class="hi">अन्य भत्ते</span></td><td class="n">' + rs(p.earnedOther) + '</td></tr>';
+  h += '<tr><td><b>Gross earned</b></td><td class="n"><b>' + rs(p.earnedGross) + '</b></td></tr>';
+  h += '</tbody></table></div>';
+
+  h += '<div><table><thead><tr><th>Deductions / <span class="hi">कटौती</span></th><th class="n">Amount</th></tr></thead><tbody>';
+  h += '<tr><td>PF / <span class="hi">भविष्य निधि</span><span class="work">' + (emp.pf === false ? 'not applicable' : num(r.pf.employeePct) + '% of ' + rs(p.pfBase) + ' (basic capped at ' + rs(r.pf.basicCap) + ')') + '</span></td><td class="n">' + rs(p.pfEmp) + '</td></tr>';
+  h += '<tr><td>ESI / <span class="hi">ई.एस.आई.</span><span class="work">' + (p.esiApplies ? num(r.esi.employeePct) + '% of ' + rs(p.earnedGross) + ' (gross within ' + rs(r.esi.wageCeiling) + ')' : 'gross above ' + rs(r.esi.wageCeiling) + ' — not applicable') + '</span></td><td class="n">' + rs(p.esiEmp) + '</td></tr>';
+  h += '<tr><td>Professional tax / <span class="hi">व्यवसाय कर</span><span class="work">' + (p.ptSlab ? 'Maharashtra slab, gross ' + rs(p.earnedGross) + ' above ' + rs(p.ptSlab.upto === 99999999 ? 10000 : p.ptSlab.upto) : 'below first slab') + '</span></td><td class="n">' + rs(p.pt) + '</td></tr>';
+  h += '<tr><td>TDS / <span class="hi">टी.डी.एस.</span><span class="work">' + (p.tds.monthly ? 'new regime: yearly taxable ' + rs(p.tds.taxable) + ', tax ' + rs(p.tds.taxAnnual) + ' ÷ 12' : 'yearly taxable ' + rs(p.tds.taxable) + ' — no tax') + '</span></td><td class="n">' + rs(p.tds.monthly) + '</td></tr>';
+  h += '<tr><td><b>Total deductions</b></td><td class="n"><b>' + rs(p.deductions) + '</b></td></tr>';
+  h += '</tbody></table></div>';
+  h += '</div>';
+
+  h += '<div class="net"><span>Net pay / <span class="hi">हाथ में</span></span><span>' + rs(p.net) + '</span></div>';
+
+  h += '<div class="note">Employer side: PF ' + rs(p.pfEr) + ' (EPS ' + rs(p.eps) + ')' + (p.esiApplies ? ' · ESI ' + rs(p.esiEr) : '') +
+       ' · CTC ' + rs(p.earnedGross + p.pfEr + p.esiEr) + '. PF ' + (emp.pf === false ? 'not applicable' : 'on basic capped at ' + rs(r.pf.basicCap)) +
+       ', rates as per FY ' + esc(r.fy) + '.</div>';
+
+  h += '<div class="foot"><div class="note">Ye computer se bana payslip hai. Koi signature ki zaroorat nahi.<br>' +
+       'This is a computer generated payslip.</div><div class="sign">For ' + esc(DB.org.name) + '<br>' + esc(DB.org.signatory || '') + '</div></div>';
+  h += '</div>';
+  return h;
+}
+
+function showSlip(empId, mk){
+  var e = DB.employees.filter(function (x) { return x.id === empId; })[0];
+  if (!e) return;
+  var p = computePayslip(e, mk);
+  var card = $('empCard');
+  card.innerHTML = '<div class="row"><div class="grow"><div class="tiny muted">Payslip</div>' +
+    '<div style="font-size:17px;font-weight:700">' + esc(e.name) + ' · ' + monthName(mk) + '</div></div>' +
+    '<button class="btn sm" id="slipClose">✕</button></div>' +
+    '<div style="margin-top:10px;max-height:64vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px">' +
+    slipHTML(e, mk) + '</div>' +
+    '<div class="btnrow" style="margin-top:10px"><button class="btn primary" id="slipPrint" style="flex:1">Print / PDF</button></div>';
+  $('empPanel').hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('slipClose').onclick = closeEmployee;
+  $('slipPrint').onclick = function () { closeEmployee(); printSlip(empId, mk); };
+}
+
+function printSlip(empId, mk){
+  var e = DB.employees.filter(function (x) { return x.id === empId; })[0];
+  if (!e) return;
+  $('printArea').innerHTML = slipHTML(e, mk);
+  window.print();
+}
+
+function printAllSlips(){
+  var mk = $('slipMonth').value || monthKey(today());
+  var h = DB.employees.map(function (e) { return slipHTML(e, mk); }).join('<div class="pagebreak"></div>');
+  $('printArea').innerHTML = h;
+  window.print();
+}
+
+function bankCsv(){
+  var mk = $('slipMonth').value || monthKey(today());
+  var rows = [['account_number', 'ifsc', 'amount', 'narration']];
+  DB.employees.forEach(function (e) {
+    var p = computePayslip(e, mk);
+    rows.push([e.acct || '', e.ifsc || '', p.net,
+      'SAL ' + monthName(mk).slice(0, 3).toUpperCase() + ' ' + mk.slice(0, 4) + ' ' + e.name]);
+  });
+  var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+  var missing = DB.employees.filter(function (e) { return !e.acct || !e.ifsc; }).length;
+  download('bank-transfer-' + mk + '.csv', csv, 'text/csv');
+  toast(missing ? 'CSV download ho gaya — ' + missing + ' staff ka account/IFSC khali hai' : 'Bank CSV download ho gaya');
+}
+
+/* ============ settings, data, wiring ============ */
+function tab(name){
+  ['employees', 'attendance', 'payslips', 'settings'].forEach(function (v) { $('v-' + v).hidden = (v !== name); });
+  Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'), function (b) {
+    b.classList.toggle('on', b.dataset.view === name);
+  });
+  if (name === 'employees') renderEmployees();
+  if (name === 'attendance') renderAttendance();
+  if (name === 'payslips') renderPayslips();
+  if (name === 'settings') renderSettings();
+  window.scrollTo(0, 0);
+}
+
+function download(name, text, mime){
+  var blob = new Blob([text], { type: mime || 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+}
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  var r = DB.rates;
+  $('orgName').value = DB.org.name || '';
+  $('orgAddr').value = DB.org.addr || '';
+  $('orgGstin').value = DB.org.gstin || '';
+  $('orgPhone').value = DB.org.phone || '';
+  $('orgSign').value = DB.org.signatory || '';
+
+  $('pfFy').textContent = 'FY ' + r.pf.fy;
+  $('pfEmp').value = r.pf.employeePct;
+  $('pfEr').value = r.pf.employerPct;
+  $('pfCap').value = r.pf.basicCap;
+  $('pfEps').value = r.pf.epsPct;
+
+  $('esiFy').textContent = 'FY ' + r.esi.fy;
+  $('esiEmp').value = r.esi.employeePct;
+  $('esiEr').value = r.esi.employerPct;
+  $('esiCeil').value = r.esi.wageCeiling;
+
+  $('ptFy').textContent = 'FY ' + r.pt.fy;
+  $('ptNote').textContent = r.pt.note || '';
+  renderPtSlabs();
+
+  $('tdsFy').textContent = 'FY ' + r.tds.fy;
+  $('tdsNote').textContent = r.tds.note || '';
+  $('tdsStd').value = r.tds.standardDeduction;
+  $('tdsRebateLimit').value = r.tds.rebateLimit;
+  $('tdsRebate').value = r.tds.rebateAmount;
+  renderTdsSlabs();
+
+  $('salFy').textContent = 'FY ' + r.salary.fy;
+  $('basicPct').value = r.salary.basicPct;
+  $('hraPct').value = r.salary.hraPctOfBasic;
+  $('dataNote').textContent = DB.employees.length + ' staff · ' + DB.payslips.length + ' saved payslips · sab is phone me';
+}
+
+function renderPtSlabs(){
+  var box = $('ptSlabs');
+  box.innerHTML = '';
+  DB.rates.pt.slabs.forEach(function (s, i) {
+    var row = el('div', 'slabrow');
+    row.appendChild(el('div', 'lbl', 'upto ₹'));
+    var up = el('input'); up.type = 'number'; up.inputMode = 'numeric'; up.value = s.upto;
+    up.oninput = function () { s.upto = num(up.value); save(); };
+    row.appendChild(up);
+    row.appendChild(el('div', 'lbl', 'tax ₹'));
+    var am = el('input'); am.type = 'number'; am.inputMode = 'numeric'; am.value = s.amount;
+    am.oninput = function () { s.amount = num(am.value); save(); };
+    row.appendChild(am);
+    var del = el('button', 'btn sm danger', '✕');
+    del.onclick = function () { DB.rates.pt.slabs.splice(i, 1); save(); renderPtSlabs(); };
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+function renderTdsSlabs(){
+  var box = $('tdsSlabs');
+  box.innerHTML = '';
+  DB.rates.tds.slabs.forEach(function (s, i) {
+    var row = el('div', 'slabrow');
+    row.appendChild(el('div', 'lbl', 'upto ₹'));
+    var up = el('input'); up.type = 'number'; up.inputMode = 'numeric'; up.value = s.upto;
+    up.oninput = function () { s.upto = num(up.value); save(); };
+    row.appendChild(up);
+    row.appendChild(el('div', 'lbl', '%'));
+    var pc = el('input'); pc.type = 'number'; pc.step = '0.5'; pc.inputMode = 'decimal'; pc.value = s.pct;
+    pc.oninput = function () { s.pct = num(pc.value); save(); };
+    row.appendChild(pc);
+    var del = el('button', 'btn sm danger', '✕');
+    del.onclick = function () { DB.rates.tds.slabs.splice(i, 1); save(); renderTdsSlabs(); };
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+/* ---------- data ---------- */
+function exportJSON(){
+  download('payslip-backup-' + today() + '.json', JSON.stringify(DB, null, 2), 'application/json');
+  toast('Backup download ho gaya');
+}
+function importJSON(file){
+  var fr = new FileReader();
+  fr.onload = function () {
+    try {
+      var d = JSON.parse(fr.result);
+      if (!d || !d.org || !Array.isArray(d.employees)) throw new Error('bad');
+      DB = d;
+      if (!DB.rates) DB.rates = defaultRates();
+      if (!DB.attendance) DB.attendance = {};
+      if (!DB.payslips) DB.payslips = [];
+      save(); renderAll(); toast('Data import ho gaya');
+    } catch (e) { toast('File padhi nahi gayi — JSON galat hai'); }
+  };
+  fr.readAsText(file);
+}
+function clearAll(){
+  if (!confirm('Sab data delete — staff, hazri, settings. Pakka?')) return;
+  DB = blankDB();
+  DB.org = { name: 'Mera Firm', addr: '', gstin: '', phone: '', signatory: '' };
+  save(); renderAll(); toast('Sab clear');
+}
+function reseed(){
+  if (!confirm('Sample data wapas load karega, abhi ka data chala jayega. Pakka?')) return;
+  DB = seedDB(); save(); renderAll(); toast('Sample data load ho gaya');
+}
+
+/* ---------- wiring ---------- */
+function renderAll(){
+  renderEmployees();
+  renderAttendance();
+  renderPayslips();
+  renderSettings();
+}
+
+function wire(){
+  Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'), function (b) {
+    b.onclick = function () { tab(b.dataset.view); };
+  });
+  $('empSearch').oninput = renderEmployees;
+  $('btnAddEmp').onclick = function () { openEmployee(''); };
+  $('attMonth').onchange = function () { renderAttendance(); $('attGridCard').hidden = true; };
+  $('attClose').onclick = function () { $('attGridCard').hidden = true; };
+  $('attAllP').onclick = function () {
+    if (!curAttEmp) return;
+    var mk = $('attMonth').value;
+    var a = attFor(curAttEmp, mk);
+    var days = daysInMonth(mk);
+    for (var d = 1; d <= days; d++) a[d] = 'P';
+    save(); openAttGrid(curAttEmp, mk); renderAttendance(); toast('Sab present');
+  };
+  $('attSundays').onclick = function () {
+    if (!curAttEmp) return;
+    var mk = $('attMonth').value;
+    var a = attFor(curAttEmp, mk);
+    var days = daysInMonth(mk);
+    for (var d = 1; d <= days; d++) {
+      var dt = new Date(num(mk.slice(0, 4)), num(mk.slice(5, 7)) - 1, d);
+      a[d] = dt.getDay() === 0 ? 'PL' : 'P';
+    }
+    save(); openAttGrid(curAttEmp, mk); renderAttendance(); toast('Sunday paid leave mark kiye');
+  };
+  $('slipMonth').onchange = renderPayslips;
+  $('btnPrintAll').onclick = printAllSlips;
+  $('btnBankCsv').onclick = bankCsv;
+
+  $('orgName').oninput = function () { DB.org.name = $('orgName').value; save(); };
+  $('orgAddr').oninput = function () { DB.org.addr = $('orgAddr').value; save(); };
+  $('orgGstin').oninput = function () { DB.org.gstin = $('orgGstin').value; save(); };
+  $('orgPhone').oninput = function () { DB.org.phone = $('orgPhone').value; save(); };
+  $('orgSign').oninput = function () { DB.org.signatory = $('orgSign').value; save(); };
+
+  $('pfEmp').oninput = function () { DB.rates.pf.employeePct = num($('pfEmp').value); save(); };
+  $('pfEr').oninput = function () { DB.rates.pf.employerPct = num($('pfEr').value); save(); };
+  $('pfCap').oninput = function () { DB.rates.pf.basicCap = num($('pfCap').value); save(); };
+  $('pfEps').oninput = function () { DB.rates.pf.epsPct = num($('pfEps').value); save(); };
+  $('esiEmp').oninput = function () { DB.rates.esi.employeePct = num($('esiEmp').value); save(); };
+  $('esiEr').oninput = function () { DB.rates.esi.employerPct = num($('esiEr').value); save(); };
+  $('esiCeil').oninput = function () { DB.rates.esi.wageCeiling = num($('esiCeil').value); save(); };
+  $('tdsStd').oninput = function () { DB.rates.tds.standardDeduction = num($('tdsStd').value); save(); };
+  $('tdsRebateLimit').oninput = function () { DB.rates.tds.rebateLimit = num($('tdsRebateLimit').value); save(); };
+  $('tdsRebate').oninput = function () { DB.rates.tds.rebateAmount = num($('tdsRebate').value); save(); };
+  $('basicPct').oninput = function () { DB.rates.salary.basicPct = num($('basicPct').value); save(); };
+  $('hraPct').oninput = function () { DB.rates.salary.hraPctOfBasic = num($('hraPct').value); save(); };
+  $('btnAddPt').onclick = function () { DB.rates.pt.slabs.push({ upto: 99999999, amount: 0 }); save(); renderPtSlabs(); };
+  $('btnAddTds').onclick = function () { DB.rates.tds.slabs.push({ upto: 999999999, pct: 30 }); save(); renderTdsSlabs(); };
+
+  $('btnExport').onclick = exportJSON;
+  $('btnImport').onclick = function () { $('fileInput').click(); };
+  $('fileInput').onchange = function (e) { if (e.target.files[0]) importJSON(e.target.files[0]); e.target.value = ''; };
+  $('btnClear').onclick = clearAll;
+  $('btnSeed').onclick = reseed;
+}
+
+function init(){
+  load();
+  $('attMonth').value = monthKey(today());
+  $('slipMonth').value = monthKey(today());
+  wire();
+  wrapDateInputs();
+  renderAll();
+  tab('employees');
+}
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
